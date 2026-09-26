@@ -1,20 +1,23 @@
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
-import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
+import { createRootRoute, Outlet } from '@tanstack/react-router'
+import { Header } from '../components/Header'
+import { useThemeStore } from '../../libs/zustand/theme'
+import { ThemeProvider } from 'styled-components'
 
-const RootLayout = () => (
+const RootLayout = () => {
+
+  const theme = useThemeStore((state) => state.theme)
+
+  return (
   <>
-    <div className="p-2 flex gap-2">
-      <Link to="/" className="[&.active]:font-bold">
-        Home
-      </Link>{' '}
-      <Link to="/about" className="[&.active]:font-bold">
-        About
-      </Link>
-    </div>
-    <hr />
+  <ThemeProvider theme={theme}>
+
+    <Header/>
     <Outlet />
-    <TanStackRouterDevtools />
+
+  </ThemeProvider>
   </>
-)
+  )
+
+}
 
 export const Route = createRootRoute({ component: RootLayout })

@@ -1,0 +1,18 @@
+{
+  "header": {
+    "nav": {
+      "home": "Home",
+      "gallery": "Gallery",
+      "about": "About",
+      "contact": "Contact"
+    },
+    "categories": {
+      "all": "All",
+      "birds": "Birds",
+      "flora": "Flora",
+      "mammals": "Mammals",
+      "macro": "Macro",
+      "architecture": "Architecture"
+    }
+  }
+}

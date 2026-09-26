@@ -1,27 +1,35 @@
 import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 import { RouterProvider, createRouter } from '@tanstack/react-router'
+import { ThemeProvider } from 'styled-components'
+import { useThemeStore } from './libs/zustand/theme'
+import './libs/i18n/i18n'
 
-// Import the generated route tree
 import { routeTree } from './presentation//routes/routeTree.gen'
 
-// Create a new router instance
 const router = createRouter({ routeTree })
 
-// Register the router instance for type safety
 declare module '@tanstack/react-router' {
   interface Register {
-    // router: typeof router
   }
 }
 
-// Render the app
+function AppWithTheme() {
+  const theme = useThemeStore((state) => state.theme)
+
+  return (
+    <ThemeProvider theme={theme}>
+      <RouterProvider router={router} />
+    </ThemeProvider>
+  )
+}
+
 const rootElement = document.getElementById('root')!
 if (!rootElement.innerHTML) {
   const root = ReactDOM.createRoot(rootElement)
   root.render(
     <StrictMode>
-      <RouterProvider router={router} />
+      <AppWithTheme />
     </StrictMode>,
   )
 }
