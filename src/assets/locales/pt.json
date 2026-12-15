@@ -9,10 +9,20 @@
     "categories": {
       "all": "Todas",
       "birds": "Aves",
-      "flora": "Flora",
       "mammals": "Mamíferos",
+      "landscapes": "Paisagens",
+      "flora": "Flora",
       "macro": "Macro",
-      "architecture": "Arquitetura"
+      "aerials": "Aéreas"
+    }
+  },
+  "footer": {
+    "name": "Luca Nüscheler",
+    "tagline": "Fotografia de natureza e vida selvagem",
+    "social": {
+      "instagram": "Instagram",
+      "fivehundredpx": "500px",
+      "contact": "Contato"
     }
   }
 }

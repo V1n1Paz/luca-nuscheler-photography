@@ -33,8 +33,8 @@ export const colors = {
 } as const;
 
 export const fonts = {
-  serif: '"Fraunces", ui-serif, Georgia, serif',
-  sans: '"Inter", ui-sans-serif, system-ui, sans-serif',
+  serif: '"Libre Baskerville", ui-serif, Georgia, serif',
+  sans: '"Montserrat", ui-sans-serif, system-ui, sans-serif',
   mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace',
 } as const;
 
