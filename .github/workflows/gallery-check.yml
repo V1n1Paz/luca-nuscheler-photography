@@ -1,0 +1,55 @@
+name: Verificar catálogo do ImageKit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gallery-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'schedule' && vars.GALLERY_CHECK_ENABLED == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: imagekit
+      deployment: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Recuperar apenas o SHA-256 mais recente
+        id: baseline
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/gallery.sha256
+          key: gallery-sha256-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: gallery-sha256-v1-
+
+      - name: Verificar o catálogo sem publicar
+        id: catalog
+        env:
+          IMAGEKIT_PRIVATE_KEY: ${{ secrets.IMAGEKIT_PRIVATE_KEY }}
+        run: node scripts/check-gallery-ci.mjs
+
+      - name: Guardar somente o novo SHA-256
+        if: steps.catalog.outputs.changed == 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/gallery.sha256
+          key: ${{ steps.baseline.outputs.cache-primary-key }}
