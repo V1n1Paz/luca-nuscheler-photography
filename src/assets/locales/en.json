@@ -16,6 +16,18 @@
       "aerials": "Aerials"
     }
   },
+  "gallery": {
+    "loading": "Loading photos…",
+    "unavailable": "Unable to load the gallery.",
+    "retry": "Try again",
+    "empty": "There are no photos in the gallery yet.",
+    "emptyCategory": "There are no photos in this category yet.",
+    "unavailablePhoto": "Photo unavailable",
+    "photo": "Photo {{number}}",
+    "enlarge": "Enlarge photo",
+    "close": "Close",
+    "more": "Show more photos"
+  },
   "footer": {
     "name": "Luca Nüscheler",
     "tagline": "Nature and wildlife photography",

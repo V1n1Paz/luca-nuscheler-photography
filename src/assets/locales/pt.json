@@ -16,6 +16,18 @@
       "aerials": "Aéreas"
     }
   },
+  "gallery": {
+    "loading": "Carregando fotografias…",
+    "unavailable": "Não foi possível carregar a galeria.",
+    "retry": "Tentar novamente",
+    "empty": "Ainda não há fotografias na galeria.",
+    "emptyCategory": "Ainda não há fotografias nesta categoria.",
+    "unavailablePhoto": "Fotografia indisponível",
+    "photo": "Fotografia {{number}}",
+    "enlarge": "Ampliar fotografia",
+    "close": "Fechar",
+    "more": "Mostrar mais fotografias"
+  },
   "footer": {
     "name": "Luca Nüscheler",
     "tagline": "Fotografia de natureza e vida selvagem",

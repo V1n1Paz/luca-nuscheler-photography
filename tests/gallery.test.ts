@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import { fromImageKitFile } from '../scripts/imagekit-photo.ts';
 import { parseGalleryCatalog } from '../src/libs/gallery/catalog.ts';
 import { filterGalleryPhotos } from '../src/libs/gallery/filters.ts';
-import { getGallerySources } from '../src/libs/gallery/imageSources.ts';
+import { galleryImageProps, getGallerySources } from '../src/libs/gallery/imageSources.ts';
+import { createGalleryLoader } from '../src/libs/gallery/loader.ts';
 import { formatPhotoDate, normalizePhotoDate, parseGalleryPhoto } from '../src/libs/gallery/validation.ts';
 
 const file = {
@@ -125,4 +126,63 @@ test('só uma nova versão do arquivo altera as URLs das variantes', () => {
   assert.equal(first.url, 'https://ik.imagekit.io/demo/tr:n-gallery_400/portfolio/public/Gar%C3%A7a%20azul.jpg?v=' + item.revision);
   assert.equal(first.url, getGallerySources(edit, 'demo', 'thumbnail')[0].url);
   assert.notEqual(first.url, getGallerySources(replace, 'demo', 'thumbnail')[0].url);
+});
+
+test('miniaturas e ampliações usam apenas variantes nomeadas, com larguras reais', () => {
+  const item = photo();
+  const thumb = galleryImageProps(item, 'demo', 'thumbnail');
+  const full = galleryImageProps(item, 'demo', 'lightbox');
+  assert.match(thumb.src, /tr:n-gallery_640\//);
+  assert.match(full.src, /tr:n-gallery_1200\//);
+  assert.doesNotMatch(thumb.srcSet, /gallery_(1600|2048)/);
+  assert.match(full.srcSet, /gallery_1600\/.* 1280w$/);
+  assert.equal(thumb.srcSet.split(', ').length, 4);
+  assert.notEqual(thumb.sizes, full.sizes);
+  assert.deepEqual([thumb.width, thumb.height], [1280, 893]);
+  const small = galleryImageProps({ ...item, width: 350 }, 'demo', 'lightbox');
+  assert.equal(small.srcSet, small.src + ' 350w');
+  for (const invalid of ['public_exemplo', 'private_exemplo', 'https://example.org', '']) {
+    assert.throws(() => galleryImageProps(item, invalid, 'thumbnail'));
+  }
+});
+
+test('navegação e filtros compartilham uma leitura, com revalidação após cinco minutos', async t => {
+  let now = 1000;
+  t.mock.method(Date, 'now', () => now);
+  const item = photo();
+  const fetch = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ version: 1, photos: [{ ...item, extra: 'descartar' }] }));
+  const loader = createGalleryLoader('/gallery.json');
+  assert.equal(loader.current(), undefined);
+  const [first, next] = await Promise.all([loader.load(), loader.load()]);
+  assert.equal(first, next);
+  assert.deepEqual(first.photos, [item]);
+  assert.equal(filterGalleryPhotos((await loader.load()).photos, 'birds').length, 1);
+  assert.equal(filterGalleryPhotos((await loader.load()).photos, 'flora').length, 0);
+  assert.equal(fetch.mock.callCount(), 1);
+  const [path, options] = fetch.mock.calls[0].arguments;
+  assert.equal(path, '/gallery.json');
+  assert.equal(options?.mode, 'same-origin');
+  assert.equal(options?.credentials, 'omit');
+  assert.equal(options?.cache, 'no-cache');
+  now += 300000;
+  assert.equal(loader.current(), undefined);
+  await loader.load();
+  assert.equal(fetch.mock.callCount(), 2);
+});
+
+test('a galeria permite nova tentativa após falhas e aceita um catálogo vazio', async t => {
+  const loader = createGalleryLoader('/gallery.json');
+  const responses = [
+    new Response(null, { status: 503 }),
+    new Response('<html>página inicial</html>'),
+    Response.json({ version: 1, photos: [{}] }),
+    Response.json({ version: 1, photos: [] }),
+  ];
+  t.mock.method(globalThis, 'fetch', async () => responses.shift()!);
+  for (let i = 0; i < 3; i++) {
+    await assert.rejects(loader.load());
+    assert.equal(loader.current(), undefined);
+  }
+  assert.deepEqual(await loader.load(), { version: 1, photos: [] });
 });

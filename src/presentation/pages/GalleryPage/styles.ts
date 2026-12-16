@@ -40,3 +40,22 @@ export const StyledGalleryArea = styled.div`
     margin-top: 3rem;
   }
 `;
+
+export const StyledNotice = styled.div`
+  padding: 2rem 0;
+  border-top: 1px solid ${({ theme }) => theme.border};
+  color: ${({ theme }) => theme.mutedForeground};
+  font-size: 0.875rem;
+
+  button {
+    margin-top: 0.75rem;
+    min-height: 2.75rem;
+    background: none;
+    border: 0;
+    color: ${({ theme }) => theme.foreground};
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+`;

@@ -42,3 +42,15 @@ node scripts/sync-gallery.mjs
 ```
 
 Apenas o último comando grava `public/gallery.json`. O Vite copia arquivos de `public/` para o build. Considere o conteúdo do catálogo público ao compartilhar um build local.
+
+## Galeria no frontend
+
+1. No painel do ImageKit, abra **URL endpoints** e copie apenas o identificador que aparece após `https://ik.imagekit.io/`.
+2. Na raiz do projeto, crie `.env.local` com `VITE_IMAGEKIT_ID=seu_identificador`. Esse valor é público e entra no JavaScript do site. Nunca use uma chave de API nessa variável.
+3. Gere o catálogo com `node scripts/sync-gallery.mjs`. Inicie ou reinicie o Vite com `pnpm dev` e abra `/gallery`.
+
+A página inicial mantém as fotos estáticas. A galeria consulta `gallery.json` na base do site e compartilha a leitura em memória por cinco minutos. Depois desse prazo, a próxima entrada em uma galeria revalida o arquivo. As categorias usam as tags locais. Uma foto sem tags fica apenas em **Todas**. O botão para mostrar mais fotos aparece a cada 24 itens, enquanto houver fotos restantes.
+
+As miniaturas usam variantes nomeadas até 1200 px. Ao ampliar, o navegador pode escolher uma variante de até 2048 px. Os campos editoriais ausentes são omitidos. Se o identificador estiver ausente ou inválido, a galeria fica indisponível.
+
+Para ver uma alteração do painel localmente, execute novamente a sincronização e recarregue a página. A verificação pelo GitHub Actions não atualiza o arquivo local. Antes de publicar, a hospedagem deverá receber o ID público no build e o catálogo gerado.

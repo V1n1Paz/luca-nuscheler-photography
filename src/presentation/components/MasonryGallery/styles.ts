@@ -33,6 +33,7 @@ export const StyledButton = styled.button`
   text-align: left;
 
   img {
+    background: ${({ theme }) => theme.muted};
     width: 100%;
     height: auto;
     display: block;
@@ -51,11 +52,17 @@ export const StyledButton = styled.button`
     outline: none;
     box-shadow: 0 0 0 2px ${({ theme }) => theme.ring};
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    img { transition: none; }
+    &:hover img, &:focus-visible img { transform: none; }
+  }
 `;
 
 export const StyledCaption = styled.div`
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   gap: 0.75rem;
   margin-top: 0.5rem;
   opacity: 1;
@@ -78,12 +85,14 @@ export const StyledCaptionLocation = styled.span`
   text-transform: uppercase;
   letter-spacing: 0.06em;
   white-space: nowrap;
-  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  &:not(:only-child) { max-width: 55%; flex-shrink: 0; }
 `;
 
 export const StyledItemWrapper = styled.div`
   ${StyledCaption} {
-    @media (min-width: 640px) {
+    @media (min-width: 640px) and (hover: hover) {
       opacity: 0;
     }
   }
@@ -107,7 +116,22 @@ export const StyledLightboxOverlay = styled.div`
   justify-content: center;
 `;
 
+export const StyledLightboxContent = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: ${({ theme }) => theme.zIndex.modal};
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3.75rem 0 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+`;
+
 export const StyledLightboxPanel = styled.div`
+  margin-block: auto;
+  flex-shrink: 0;
   width: calc(100vw - 1.5rem);
   max-width: 64rem;
   padding: 0.5rem;
@@ -133,8 +157,21 @@ export const StyledLightboxImage = styled.img`
 export const StyledLightboxMeta = styled.div`
   margin-top: 0.75rem;
   display: flex;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
   align-items: baseline;
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+  color: ${({ theme }) => theme.mutedForeground};
+
+  p {
+    flex-basis: 100%;
+    max-width: 70ch;
+    white-space: pre-line;
+    line-height: 1.7;
+    font-size: 0.875rem;
+    color: ${({ theme }) => theme.foreground};
+  }
 `;
 
 export const StyledLightboxTitle = styled.span`
@@ -176,4 +213,35 @@ export const StyledLightboxClose = styled.button`
     outline: none;
     box-shadow: 0 0 0 2px ${({ theme }) => theme.ring};
   }
+`;
+
+export const StyledPhotoError = styled.button`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 8rem;
+  padding: 1rem;
+  background: ${({ theme }) => theme.muted};
+  color: ${({ theme }) => theme.foreground};
+  border: 0;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  span { text-decoration: underline; text-underline-offset: 0.25em; }
+`;
+
+export const StyledMore = styled.button`
+  display: block;
+  margin: 2rem auto 0;
+  padding: 0.875rem 1.25rem;
+  border: 1px solid ${({ theme }) => theme.border};
+  background: none;
+  color: ${({ theme }) => theme.foreground};
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  &:hover, &:focus-visible { border-color: ${({ theme }) => theme.accent}; }
 `;

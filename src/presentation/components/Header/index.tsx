@@ -72,7 +72,7 @@ export function Header() {
 
       <StyledCategoriesBar $tight={scrolled}>
         <StyledCategoriesNav>
-          <StyledCategoryLink to="/gallery">{t('header.categories.all')}</StyledCategoryLink>
+          <StyledCategoryLink to="/gallery" activeOptions={{ exact: true }}>{t('header.categories.all')}</StyledCategoryLink>
           <StyledCategoryLink to="/gallery/birds">{t('header.categories.birds')}</StyledCategoryLink>
           <StyledCategoryLink to="/gallery/mammals">{t('header.categories.mammals')}</StyledCategoryLink>
           <StyledCategoryLink to="/gallery/landscapes">{t('header.categories.landscapes')}</StyledCategoryLink>
