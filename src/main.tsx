@@ -45,7 +45,6 @@ const GlobalStyle = createGlobalStyle`
     color: inherit;
   }
 
-  /* Acessibilidade: visualmente oculto mas acessível a leitores de tela */
   .sr-only {
     position: absolute;
     width: 1px;

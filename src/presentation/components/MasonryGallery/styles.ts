@@ -1,7 +1,5 @@
 import styled from 'styled-components';
 
-// ── Masonry container ─────────────────────────────────────────────────────────
-
 export const StyledMasonry = styled.div`
   columns: 1;
   column-gap: 1rem;
@@ -15,8 +13,6 @@ export const StyledMasonry = styled.div`
     columns: 3;
   }
 `;
-
-// ── Item ──────────────────────────────────────────────────────────────────────
 
 export const StyledItem = styled.div`
   break-inside: avoid;
@@ -57,21 +53,13 @@ export const StyledButton = styled.button`
   }
 `;
 
-// ── Caption ───────────────────────────────────────────────────────────────────
-
 export const StyledCaption = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.75rem;
   margin-top: 0.5rem;
-  /* Sempre visível no mobile */
   opacity: 1;
   transition: opacity 500ms ease;
-
-  /* A partir de 640px: visível apenas no hover/focus */
-  @media (min-width: 640px) {
-    /* handled by parent data-attribute */
-  }
 `;
 
 export const StyledCaptionTitle = styled.span`
@@ -93,7 +81,6 @@ export const StyledCaptionLocation = styled.span`
   flex-shrink: 0;
 `;
 
-/** Wrapper do item que controla visibilidade da legenda em telas maiores */
 export const StyledItemWrapper = styled.div`
   ${StyledCaption} {
     @media (min-width: 640px) {
@@ -108,8 +95,6 @@ export const StyledItemWrapper = styled.div`
     }
   }
 `;
-
-// ── Lightbox ──────────────────────────────────────────────────────────────────
 
 export const StyledLightboxOverlay = styled.div`
   position: fixed;

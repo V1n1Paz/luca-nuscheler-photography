@@ -1,7 +1,3 @@
-// Catálogo central de fotografias — todas as páginas consomem este arquivo.
-// Dimensões em pixels (width × height) da imagem original, usadas para reservar
-// espaço antes do carregamento e calcular a proporção.
-
 export type CategorySlug =
   | 'birds'
   | 'mammals'
@@ -21,7 +17,6 @@ export interface Photo {
 }
 
 export const photos: Photo[] = [
-  // ── Aves ──────────────────────────────────────────────────────────────────────
   {
     id: 'birds-01',
     src: 'https://images.unsplash.com/photo-1549608276-5786777e6587?w=1200&q=80',
@@ -103,8 +98,6 @@ export const photos: Photo[] = [
     location: 'Serra da Mantiqueira, Brasil',
     category: 'birds',
   },
-
-  // ── Mamíferos ─────────────────────────────────────────────────────────────────
   {
     id: 'mammals-01',
     src: 'https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=1200&q=80',
@@ -177,8 +170,6 @@ export const photos: Photo[] = [
     location: 'Serra da Canastra, Brasil',
     category: 'mammals',
   },
-
-  // ── Paisagens ─────────────────────────────────────────────────────────────────
   {
     id: 'landscapes-01',
     src: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1200&q=80',
@@ -251,8 +242,6 @@ export const photos: Photo[] = [
     location: 'Serra da Mantiqueira, Brasil',
     category: 'landscapes',
   },
-
-  // ── Flora ─────────────────────────────────────────────────────────────────────
   {
     id: 'flora-01',
     src: 'https://images.unsplash.com/photo-1477414348463-c0eb7f1359b6?w=1200&q=80',
@@ -325,8 +314,6 @@ export const photos: Photo[] = [
     location: 'Serra do Mar, Brasil',
     category: 'flora',
   },
-
-  // ── Macro ─────────────────────────────────────────────────────────────────────
   {
     id: 'macro-01',
     src: 'https://images.unsplash.com/photo-1504208434309-cb69f4fe52b0?w=1200&q=80',
@@ -399,8 +386,6 @@ export const photos: Photo[] = [
     location: 'Mata Atlântica, Brasil',
     category: 'macro',
   },
-
-  // ── Aéreas ────────────────────────────────────────────────────────────────────
   {
     id: 'aerials-01',
     src: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200&q=80',

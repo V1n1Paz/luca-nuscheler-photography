@@ -1,9 +1,5 @@
 import styled from 'styled-components';
 
-// ────────────────────────────────────────────────────────────────────────────
-// Hero Section
-// ────────────────────────────────────────────────────────────────────────────
-
 export const StyledHero = styled.section`
   position: relative;
   width: 100%;
@@ -33,7 +29,6 @@ export const StyledSlide = styled.div<{ $active: boolean }>`
   }
 `;
 
-/** Gradiente de contraste: escuro no topo e forte na base */
 export const StyledContrastOverlay = styled.div`
   position: absolute;
   inset: 0;
@@ -47,14 +42,12 @@ export const StyledContrastOverlay = styled.div`
   pointer-events: none;
 `;
 
-/** Camada transparente sobre todas as fotos — bloqueia menu de contexto */
 export const StyledTransparentShield = styled.div`
   position: absolute;
   inset: 0;
   z-index: 1;
 `;
 
-/** Bloco de texto centralizado na base */
 export const StyledHeroContent = styled.div`
   position: absolute;
   inset: 0;
@@ -76,7 +69,6 @@ export const StyledBrandTitle = styled.h1`
   font-size: 2.5rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  /* Creme da marca — independente do tema, pois o fundo é sempre escuro */
   color: oklch(0.97 0.008 85);
   text-shadow: 0 2px 12px rgb(0 0 0 / 45%);
 
@@ -125,10 +117,6 @@ export const StyledGalleryAction = styled.a`
     border-bottom-color: oklch(0.97 0.008 85 / 90%);
   }
 `;
-
-// ────────────────────────────────────────────────────────────────────────────
-// Highlights Section
-// ────────────────────────────────────────────────────────────────────────────
 
 export const StyledHighlights = styled.section`
   max-width: 72rem;
@@ -189,7 +177,6 @@ export const StyledHighlightArticle = styled.article<HighlightItemProps>`
     grid-template-columns: 1fr 1fr;
     gap: 3rem;
     align-items: center;
-    /* Alternância: foto à esquerda por padrão; quando $flip, texto à esquerda */
     direction: ${({ $flip }) => ($flip ? 'rtl' : 'ltr')};
 
     & > * {

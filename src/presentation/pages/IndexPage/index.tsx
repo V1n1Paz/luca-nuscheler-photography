@@ -26,14 +26,12 @@ import {
   StyledFullGalleryAction,
 } from './styles';
 
-// ── Fotografias do Hero ───────────────────────────────────────────────────────
 const heroPhotos = [
   photos.find((p) => p.id === 'landscapes-01')!,
   photos.find((p) => p.id === 'birds-01')!,
   photos.find((p) => p.id === 'mammals-01')!,
 ];
 
-// ── Destaques ─────────────────────────────────────────────────────────────────
 const highlights: Highlight[] = [
   {
     photo: photos.find((p) => p.id === 'birds-02')!,
@@ -62,13 +60,10 @@ const highlights: Highlight[] = [
   },
 ];
 
-// ── Componente ────────────────────────────────────────────────────────────────
-
 export function IndexPage() {
   const [activeIndex, setActiveIndex] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Prefere movimento reduzido: mantém foto estática
   const prefersReducedMotion =
     typeof window !== 'undefined' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -87,7 +82,6 @@ export function IndexPage() {
 
   return (
     <>
-      {/* ── Hero ──────────────────────────────────────────────────────── */}
       <StyledHero>
         {heroPhotos.map((photo, i) => (
           <StyledSlide key={photo.id} $active={i === activeIndex}>
@@ -118,7 +112,6 @@ export function IndexPage() {
         </StyledHeroContent>
       </StyledHero>
 
-      {/* ── Destaques ─────────────────────────────────────────────────── */}
       <StyledHighlights>
         <StyledSectionHeading>
           <StyledSectionTitle>Destaques</StyledSectionTitle>

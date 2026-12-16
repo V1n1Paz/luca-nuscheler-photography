@@ -22,7 +22,6 @@ export function ContactPage() {
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    // O formulário é demonstrativo: nenhuma mensagem é enviada ou armazenada.
     setSubmitted(true);
     (e.target as HTMLFormElement).reset();
   }
@@ -30,7 +29,6 @@ export function ContactPage() {
   return (
     <StyledSection>
       <StyledLayout>
-        {/* ── Bloco de apresentação ──────────────────────────────────── */}
         <StyledIntro>
           <StyledTitle>Contato</StyledTitle>
 
@@ -48,7 +46,6 @@ export function ContactPage() {
           </StyledEmail>
         </StyledIntro>
 
-        {/* ── Formulário ─────────────────────────────────────────────── */}
         <StyledForm onSubmit={handleSubmit} noValidate={false}>
           <StyledField>
             <StyledLabel htmlFor="contact-name">Nome</StyledLabel>

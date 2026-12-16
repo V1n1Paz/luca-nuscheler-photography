@@ -1,4 +1,4 @@
-import portraitSrc from '../../../assets/logo.png'; // substituir pelo retrato real
+import portraitSrc from '../../../assets/logo.png';
 import {
   StyledSection,
   StyledLayout,
@@ -17,7 +17,6 @@ export function AboutPage() {
   return (
     <StyledSection>
       <StyledLayout>
-        {/* ── Retrato ─────────────────────────────────────────────────── */}
         <StyledPortrait
           src={portraitSrc}
           alt="Luca Nüscheler com sua câmera na Mata Atlântica"
@@ -26,7 +25,6 @@ export function AboutPage() {
           loading="lazy"
         />
 
-        {/* ── Conteúdo ────────────────────────────────────────────────── */}
         <StyledContent>
           <StyledTitle>Sobre</StyledTitle>
 

@@ -56,7 +56,6 @@ export function MasonryGallery({ photos }: MasonryGalleryProps) {
         ))}
       </StyledMasonry>
 
-      {/* ── Lightbox ─────────────────────────────────────────────────────── */}
       <Dialog.Root
         open={activePhoto !== null}
         onOpenChange={(open) => {
@@ -80,7 +79,6 @@ export function MasonryGallery({ photos }: MasonryGalleryProps) {
             >
               {activePhoto && (
                 <>
-                  {/* Título acessível visualmente oculto */}
                   <Dialog.Title className="sr-only">
                     {activePhoto.title}
                   </Dialog.Title>

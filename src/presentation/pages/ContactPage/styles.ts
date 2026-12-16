@@ -23,8 +23,6 @@ export const StyledLayout = styled.div`
   }
 `;
 
-// ── Bloco de apresentação ─────────────────────────────────────────────────────
-
 export const StyledIntro = styled.div`
   @media (min-width: 768px) {
     max-width: 24rem;
@@ -65,8 +63,6 @@ export const StyledEmail = styled.a`
     color: ${({ theme }) => theme.accent};
   }
 `;
-
-// ── Formulário ────────────────────────────────────────────────────────────────
 
 export const StyledForm = styled.form`
   display: flex;

@@ -14,10 +14,6 @@ interface GalleryPageProps {
   photos: Photo[];
 }
 
-/**
- * Componente genérico de página de galeria.
- * As páginas específicas apenas selecionam título, descrição e fotos.
- */
 export function GalleryPage({ title, description, photos }: GalleryPageProps) {
   return (
     <StyledSection>

@@ -27,7 +27,6 @@ export const StyledPortrait = styled.img`
   display: block;
   width: 100%;
   height: auto;
-  /* Sem cantos decorativos, sem sombra — a imagem fica nua */
 `;
 
 export const StyledContent = styled.div`

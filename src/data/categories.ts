@@ -1,8 +1,7 @@
-import { type CategorySlug } from './photos';
+import type { CategorySlug } from './photos.ts';
 
 export interface Category {
   slug: CategorySlug;
-  /** Rota para esta categoria no header e no router */
   route: string;
   title: string;
   description: string;
