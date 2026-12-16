@@ -66,3 +66,22 @@ A página inicial mantém as fotos estáticas. A galeria consulta `gallery.json`
 As miniaturas usam variantes nomeadas até 1200 px. Ao ampliar, o navegador pode escolher uma variante de até 2048 px. Os campos editoriais ausentes são omitidos. Se o identificador estiver ausente ou inválido, a galeria fica indisponível.
 
 Para ver uma alteração do painel localmente, execute novamente a sincronização e recarregue a página. A verificação pelo GitHub Actions não atualiza o arquivo local. Antes de publicar, a hospedagem deverá receber o ID público no build e o catálogo gerado.
+
+## Segurança e desempenho do build
+
+O Vite [expõe ao navegador as variáveis com prefixo `VITE_`](https://vite.dev/guide/env-and-mode). Para o ImageKit, use somente `VITE_IMAGEKIT_ID`. O projeto recusa nomes de variáveis públicas de chave, token ou segredo do ImageKit e valores com prefixo `private_`. O filtro é uma precaução adicional. Mantenha a chave de leitura no ambiente da verificação do GitHub ou use a entrada oculta no terminal.
+
+Antes de copiar `public/gallery.json`, o build verifica se ele contém apenas o catálogo normalizado e se há indícios de uma chave privada. Um campo extra, uma duplicata ou um registro inválido interrompe a compilação. Confira a origem e gere o JSON novamente. Revise manualmente nomes, legendas e locais antes de publicar. Em um checkout sem ID ou catálogo, o build emite um aviso e a galeria fica indisponível.
+
+O HTML de produção inclui uma [política de segurança de conteúdo](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP) antes dos scripts. Ela permite scripts e consultas do próprio site. Para imagens, mantém os recursos locais, imagens incorporadas, o Unsplash usado nas páginas estáticas e os seis caminhos de transformação da conta configurada em `/portfolio/public/`. O site continua usando Google Fonts e estilos incorporados do styled-components. O servidor de desenvolvimento não injeta essa política.
+
+A política limita o que a página carrega. Quem já tiver a URL de uma variante poderá acessá-la diretamente. Quando a hospedagem for escolhida, revise os cabeçalhos HTTP e as restrições de incorporação em outros sites. Qualquer mudança de domínio da CDN ou origem do catálogo exige rever as permissões.
+
+Na ampliação, o navegador escolhe a variante de acordo com a largura do painel, a altura disponível, a proporção da foto e a densidade da tela. Por exemplo, uma foto vertical de 800 × 1200 em uma tela de 900 px de altura ocupa no máximo 480 px de largura no painel de desktop. A economia efetiva depende da escolha do navegador e do cache.
+
+### Conferência antes da publicação
+
+1. Execute `pnpm test:gallery` e `pnpm build`. Verifique se não há aviso de galeria indisponível. O build local copia o catálogo para `dist/`.
+2. Execute `pnpm preview` e abra a página inicial e as galerias. Confira fontes, imagens, filtros e ampliação. No console, verifique se a política bloqueou algum recurso necessário.
+3. Na aba de rede, filtre por `gallery.json`. Mudar de categoria durante os primeiros cinco minutos deve reaproveitar a leitura. Depois da expiração, uma resposta parcial ou uma falha na rede deve permitir uma nova tentativa. Restaure a conexão e confirme a recuperação.
+4. Filtre por `ik.imagekit.io`. Confira se as miniaturas usam caminhos nomeados até 1200 px e se as variantes maiores só aparecem após abrir uma foto. Não deve haver chamadas do navegador a `api.imagekit.io`.

@@ -20,7 +20,7 @@ export function createGalleryLoader(path: string) {
       cache: 'no-cache',
       signal: AbortSignal.timeout(15000),
     });
-    if (!response.ok) throw new Error('Catálogo indisponível.');
+    if (response.status !== 200) throw new Error('Catálogo indisponível.');
     const catalog = parseGalleryCatalog(await response.json());
     cached = catalog;
     expiresAt = Date.now() + freshness;

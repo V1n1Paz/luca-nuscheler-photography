@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { galleryPolicy, publicGalleryId, validatePublicCatalog } from '../scripts/gallery-build.ts';
 import { fromImageKitFile } from '../scripts/imagekit-photo.ts';
 import { parseGalleryCatalog } from '../src/libs/gallery/catalog.ts';
 import { filterGalleryPhotos } from '../src/libs/gallery/filters.ts';
@@ -138,6 +139,9 @@ test('miniaturas e ampliações usam apenas variantes nomeadas, com larguras rea
   assert.match(full.srcSet, /gallery_1600\/.* 1280w$/);
   assert.equal(thumb.srcSet.split(', ').length, 4);
   assert.notEqual(thumb.sizes, full.sizes);
+  const portrait = galleryImageProps({ ...item, width: 800, height: 1200 }, 'demo', 'lightbox');
+  assert.match(portrait.sizes, /80vh \* 800 \/ 1200/);
+  assert.match(portrait.sizes, /70svh \* 800 \/ 1200/);
   assert.deepEqual([thumb.width, thumb.height], [1280, 893]);
   const small = galleryImageProps({ ...item, width: 350 }, 'demo', 'lightbox');
   assert.equal(small.srcSet, small.src + ' 350w');
@@ -175,14 +179,86 @@ test('a galeria permite nova tentativa após falhas e aceita um catálogo vazio'
   const loader = createGalleryLoader('/gallery.json');
   const responses = [
     new Response(null, { status: 503 }),
+    Response.json({ version: 1, photos: [photo()] }, { status: 206 }),
     new Response('<html>página inicial</html>'),
     Response.json({ version: 1, photos: [{}] }),
     Response.json({ version: 1, photos: [] }),
   ];
   t.mock.method(globalThis, 'fetch', async () => responses.shift()!);
-  for (let i = 0; i < 3; i++) {
+  while (responses.length > 1) {
     await assert.rejects(loader.load());
     assert.equal(loader.current(), undefined);
   }
   assert.deepEqual(await loader.load(), { version: 1, photos: [] });
+});
+
+test('uma queda de conexão após a expiração permite nova leitura sem reexibir fotos retiradas', async t => {
+  let now = 1000;
+  t.mock.method(Date, 'now', () => now);
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    calls++;
+    if (calls === 2) throw new TypeError('offline');
+    return Response.json({ version: 1, photos: calls === 1 ? [photo()] : [] });
+  });
+  const loader = createGalleryLoader('/gallery.json');
+  assert.equal((await loader.load()).photos.length, 1);
+  now += 300000;
+  await assert.rejects(loader.load(), /offline/);
+  assert.equal(loader.current(), undefined);
+  assert.deepEqual((await loader.load()).photos, []);
+  assert.equal(calls, 3);
+});
+
+test('a configuração pública recusa chaves sem revelar o conteúdo no erro', () => {
+  assert.equal(publicGalleryId({ VITE_IMAGEKIT_ID: ' demo ' }), 'demo');
+  assert.equal(publicGalleryId({ IMAGEKIT_PRIVATE_KEY: 'private_ficticia' }), undefined);
+  for (const env of [
+    { VITE_IMAGEKIT_ID: 'private_ficticia' },
+    { VITE_IMAGEKIT_ID: 'public_ficticia' },
+    { VITE_IMAGEKIT_ID: 'https://ik.imagekit.io/ficticia/' },
+    { VITE_IMAGEKIT_PRIVATE_KEY: 'ficticia' },
+    { VITE_OUTRA: 'private_ficticia' },
+  ]) {
+    assert.throws(() => publicGalleryId(env), (e: unknown) =>
+      e instanceof Error && !e.message.includes('ficticia'));
+  }
+});
+
+test('build recusa propriedades extras, duplicatas e dados internos até em catálogos parcialmente válidos', () => {
+  const item = photo();
+  const valid = { version: 1, photos: [item] };
+  validatePublicCatalog(JSON.stringify(valid));
+  validatePublicCatalog(JSON.stringify({ version: 1, photos: [] }));
+  for (const input of [
+    'segredo-interno',
+    JSON.stringify({ ...valid, internal: 'segredo-interno' }),
+    JSON.stringify({ ...valid, photos: [item, item] }),
+    JSON.stringify({ ...valid, photos: [item, file] }),
+    JSON.stringify({ ...valid, photos: [{ ...item, embeddedMetadata: file.embeddedMetadata }] }),
+    JSON.stringify({ ...valid, photos: [{ ...item, title: 'private_1234567890abcdef' }] }),
+  ]) {
+    assert.throws(() => validatePublicCatalog(input), (e: unknown) =>
+      e instanceof Error && !/segredo|coordenadas|private_/.test(e.message));
+  }
+});
+
+test('a política de produção acompanha as seis variantes e preserva as imagens da página inicial', () => {
+  const csp = galleryPolicy('demo');
+  const images = csp.split('; ').find(part => part.startsWith('img-src '))!.split(' ');
+  assert.ok(images.includes('https://images.unsplash.com'));
+  const prefixes = images.filter(value => value.startsWith('https://ik.imagekit.io'));
+  assert.equal(prefixes.length, 6);
+  const sources = getGallerySources({ ...photo(), width: 3000 }, 'demo', 'lightbox');
+  for (const { url } of sources) assert.ok(prefixes.some(prefix => url.startsWith(prefix)));
+  for (const path of [
+    'outra/tr:n-gallery_400/portfolio/public/', 'demo/tr:n-gallery_400/portfolio/preparation/',
+    'demo/portfolio/public/', 'demo/tr:w-400/portfolio/public/',
+  ]) {
+    assert.equal(prefixes.some(prefix => ('https://ik.imagekit.io/' + path).startsWith(prefix)), false);
+  }
+  assert.ok(csp.includes("script-src 'self';"));
+  assert.ok(csp.includes("connect-src 'self';"));
+  assert.doesNotMatch(galleryPolicy(), /imagekit\.io/);
+  assert.throws(() => galleryPolicy("demo; script-src *"));
 });
