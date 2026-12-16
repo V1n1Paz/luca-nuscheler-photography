@@ -43,6 +43,18 @@ node scripts/sync-gallery.mjs
 
 Apenas o último comando grava `public/gallery.json`. O Vite copia arquivos de `public/` para o build. Considere o conteúdo do catálogo público ao compartilhar um build local.
 
+## Entrada do acervo do cliente
+
+As 49 imagens de exemplo do Unsplash ficam fora da migração. Preserve os dados usados pela página inicial. Para cadastrar fotos próprias, siga o [guia do fotógrafo](guia-do-fotografo.md).
+
+1. Antes da primeira publicação, identifique no painel as duas amostras usadas nos testes. Se não fizerem parte da seleção final, mova-as para `/portfolio/preparation/`. Não exclua arquivos automaticamente.
+2. Confirme a autoria e a autorização de uso com o fotógrafo. Coloque as fotos aprovadas diretamente em `/portfolio/public/`. Rode `node scripts/sync-gallery.mjs --dry-run`. Confira o total, as remoções previstas e os avisos antes de gerar o catálogo.
+3. Uma foto com várias tags entra em várias contagens. **Somente em Todas** conta fotos sem categoria reconhecida. Um aviso de tag desconhecida pode indicar uma tag interna intencional. O relatório omite nomes de arquivos e textos editoriais.
+4. Revise imediatamente os arquivos sem proteção do original. O sincronizador os exclui do catálogo, mas não muda as permissões no ImageKit. Corrija no painel os nomes, tags ou campos necessários e repita a simulação.
+5. Gere o JSON local e valide a prévia em **Todas**, nas categorias utilizadas e na ampliação. Um catálogo vazio confirmado por duas leituras também é válido. Se a seleção deveria conter imagens, verifique o motivo antes de prosseguir.
+
+A revisão usa as mesmas consultas da sincronização e não acrescenta requisições à CDN. Os avisos ficam no terminal local. O GitHub Actions continua guardando apenas o resumo do conteúdo do catálogo.
+
 ## Galeria no frontend
 
 1. No painel do ImageKit, abra **URL endpoints** e copie apenas o identificador que aparece após `https://ik.imagekit.io/`.

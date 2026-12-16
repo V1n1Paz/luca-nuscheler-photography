@@ -37,7 +37,8 @@ test('pagina até o fim, confirma as alterações e evita regravar o mesmo catá
     return Response.json(files.slice(start, start + 100));
   });
   const result = await syncGallery(key, path);
-  assert.deepEqual(result, { changed: true, included: 200, ignored: 0, added: 200, updated: 0, removed: 0 });
+  assert.partialDeepStrictEqual(result, { changed: true, included: 200, ignored: 0, added: 200, updated: 0, removed: 0 });
+  assert.equal(result.review.uncategorized, 200);
   const before = await stat(path);
   assert.equal((await syncGallery(key, path)).changed, false);
   assert.equal((await stat(path)).mtimeMs, before.mtimeMs);
@@ -67,15 +68,61 @@ test('simula sem escrever, filtra o escopo e publica só os dados permitidos em 
   t.mock.method(globalThis, 'fetch', async () => Response.json(files.reverse()));
   const dry = await syncGallery(key, path, true);
   assert.deepEqual(await readdir(dir), []);
-  assert.deepEqual(dry, { changed: true, included: 2, ignored: 5, added: 2, updated: 0, removed: 0 });
+  assert.partialDeepStrictEqual(dry, { changed: true, included: 2, ignored: 5, added: 2, updated: 0, removed: 0 });
+  assert.deepEqual(dry.review, {
+    byCategory: { birds: 1, mammals: 0, landscapes: 0, flora: 0, macro: 0, aerials: 0 },
+    uncategorized: 1, unknownTags: 1, unprotected: 1, unpublished: 1, outsideFolder: 2, unsupported: 1,
+    rejectedFields: { photoTitle: 0, photoDescription: 0, photoLocation: 0, photoDate: 0 },
+  });
   assert.deepEqual(await syncGallery(key, path), dry);
   const content = await read();
-  assert.doesNotMatch(content, /interno|private_ficticia|filePath|GPS|customMetadata/);
+  assert.doesNotMatch(content, /interno|private_ficticia|filePath|GPS|customMetadata|review|unknownTags/);
   const { photos } = parseGalleryCatalog(JSON.parse(content));
   assert.deepEqual(photos.map(p => p.fileName), ['0001.jpg', '0002.jpg']);
   assert.deepEqual(photos[0].tags, []);
   assert.equal(photos[1].title, 'Arara');
   assert.deepEqual(photos[1].tags, ['birds']);
+});
+
+test('revisão separa campos vazios dos inválidos e conta cada foto uma vez por categoria', async t => {
+  const { path, dir } = await workspace(t);
+  t.mock.method(globalThis, 'fetch', async () => Response.json([
+    { ...file(1), tags: [' Birds ', 'birds', 'MACRO'], customMetadata: {
+      photoTitle: '   ', photoLocation: null, photoDescription: '', photoDate: '2024-02-29',
+    } },
+    { ...file(2), tags: ['aves', 'interno'], customMetadata: {
+      photoTitle: 'x'.repeat(121), photoLocation: 'x'.repeat(161),
+      photoDescription: 'x'.repeat(1501), photoDate: '2025-02-29',
+    } },
+    file(3),
+  ]));
+  const { review, included } = await syncGallery(key, path, true);
+  assert.equal(included, 3);
+  assert.equal(review.unknownTags, 1);
+  assert.equal(review.uncategorized, 2);
+  assert.equal(review.byCategory.birds, 1);
+  assert.equal(review.byCategory.macro, 1);
+  assert.deepEqual(review.rejectedFields, {
+    photoTitle: 1, photoDescription: 1, photoLocation: 1, photoDate: 1,
+  });
+  assert.doesNotMatch(JSON.stringify(review), /interno|aves|\.jpg|2025-02-29/);
+  assert.deepEqual(await readdir(dir), []);
+});
+
+test('avisos de revisão não alteram o JSON nem a referência do CI', async t => {
+  const { path, dir, read } = await workspace(t);
+  const digest = join(dir, 'gallery.sha256');
+  const tags = ['flora'];
+  t.mock.method(globalThis, 'fetch', async () => Response.json([{ ...file(1), tags }]));
+  await syncGallery(key, path);
+  await checkGalleryDigest(key, digest);
+  const before = await read();
+  tags.push('tag-desconhecida');
+  const result = await syncGallery(key, path);
+  assert.equal(result.changed, false);
+  assert.equal(result.review.unknownTags, 1);
+  assert.equal((await checkGalleryDigest(key, digest)).changed, false);
+  assert.equal(await read(), before);
 });
 
 test('compara edições por ID e só remove a última foto após confirmar a galeria vazia', async t => {
@@ -84,7 +131,7 @@ test('compara edições por ID e só remove a última foto após confirmar a gal
   const fetch = t.mock.method(globalThis, 'fetch', async () => Response.json(files));
   await syncGallery(key, path);
   files = [{ ...file(2), customMetadata: { photoLocation: 'Pantanal' } }, file(3)];
-  assert.deepEqual(await syncGallery(key, path), {
+  assert.partialDeepStrictEqual(await syncGallery(key, path), {
     changed: true, included: 2, ignored: 0, added: 1, updated: 1, removed: 1,
   });
   files = [];

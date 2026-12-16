@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+/.tanstack/tmp/
 
 # Catálogo gerado localmente ou pelo CI
 /public/gallery.json

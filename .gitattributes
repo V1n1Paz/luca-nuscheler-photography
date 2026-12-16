@@ -1,0 +1,2 @@
+# O gerador do TanStack Router escreve a árvore de rotas com LF.
+src/presentation/routes/routeTree.gen.ts text eol=lf

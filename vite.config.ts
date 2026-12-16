@@ -7,6 +7,7 @@ export default defineConfig({
     tanstackRouter({
       routesDirectory: "./src/presentation/routes/",
       generatedRouteTree: "./src/presentation/routes/routeTree.gen.ts",
+      routeFileIgnorePattern: '^routeTree\\.gen\\.ts$',
       target: 'react',
       autoCodeSplitting: true,
     }),

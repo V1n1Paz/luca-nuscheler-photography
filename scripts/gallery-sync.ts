@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { open, readFile, rename, unlink } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { categories } from '../src/data/categories.ts';
 import { galleryFolder, type GalleryPhoto } from '../src/data/gallery.ts';
 import { parseGalleryCatalog } from '../src/libs/gallery/catalog.ts';
 import { isGalleryFileName, isRecord } from '../src/libs/gallery/validation.ts';
@@ -9,12 +10,51 @@ import { fromImageKitFile } from './imagekit-photo.ts';
 
 const pageSize = 100;
 
+function hasValue(value: unknown) {
+  return value != null && (typeof value !== 'string' || value.trim() !== '');
+}
+
+// Só contagens. O relatório não faz parte do JSON do site nem do SHA-256.
+function createReview() {
+  return {
+    byCategory: Object.fromEntries(categories.map(({ slug }) => [slug, 0])),
+    uncategorized: 0,
+    unknownTags: 0,
+    rejectedFields: { photoTitle: 0, photoDescription: 0, photoLocation: 0, photoDate: 0 },
+    unprotected: 0,
+    unsupported: 0,
+    unpublished: 0,
+    outsideFolder: 0,
+  };
+}
+
+function reviewPhoto(review: ReturnType<typeof createReview>, file: Record<string, unknown>, photo: GalleryPhoto) {
+  for (const tag of photo.tags) review.byCategory[tag]++;
+  if (!photo.tags.length) review.uncategorized++;
+  const unknownTag = (tag: unknown) => {
+    if (!hasValue(tag)) return false;
+    if (typeof tag !== 'string' || tag.length > 64) return true;
+    const normalized = tag.trim().normalize('NFC').toLowerCase();
+    return !photo.tags.some(slug => slug === normalized);
+  };
+  if (Array.isArray(file.tags) && file.tags.some(unknownTag)) {
+    review.unknownTags++;
+  }
+  const data = isRecord(file.customMetadata) ? file.customMetadata : {};
+  const fields = review.rejectedFields;
+  if (hasValue(data.photoTitle) && !photo.title) fields.photoTitle++;
+  if (hasValue(data.photoDescription) && !photo.description) fields.photoDescription++;
+  if (hasValue(data.photoLocation) && !photo.location) fields.photoLocation++;
+  if (hasValue(data.photoDate) && !photo.photoDate) fields.photoDate++;
+}
+
 async function scan(key: string) {
   const params = new URLSearchParams({
     path: galleryFolder, type: 'file', fileType: 'image', sort: 'ASC_NAME', limit: String(pageSize),
   });
   const seen = new Set<string>();
   const photos: GalleryPhoto[] = [];
+  const review = createReview();
   for (let skip = 0; ; skip += pageSize) {
     params.set('skip', String(skip));
     const page = await getList('files', key, params);
@@ -29,13 +69,16 @@ async function scan(key: string) {
       seen.add(file.fileId);
 
       // Exclusões editoriais são válidas. Uma resposta técnica incompleta não confirma uma exclusão.
-      if (file.filePath !== galleryFolder + file.name || !isGalleryFileName(file.name) ||
-          file.isPublished === false || file.isPrivateFile === false) continue;
+      if (file.filePath !== galleryFolder + file.name) { review.outsideFolder++; continue; }
+      if (file.isPrivateFile === false) { review.unprotected++; continue; }
+      if (file.isPublished === false) { review.unpublished++; continue; }
+      if (!isGalleryFileName(file.name)) { review.unsupported++; continue; }
       if (file.isPublished !== true || file.isPrivateFile !== true) {
         throw new ImageKitError('A API não confirmou isPublished e isPrivateFile. Verifique a listagem.');
       }
       const photo = fromImageKitFile(file);
       if (!photo) throw new ImageKitError('Confira mime, versionInfo.id e dimensões das imagens na listagem.');
+      reviewPhoto(review, file, photo);
       photos.push(photo);
     }
     if (page.length < pageSize) break;
@@ -45,7 +88,7 @@ async function scan(key: string) {
   const catalog = parseGalleryCatalog({ version: 1, photos });
   if (catalog.photos.length !== photos.length) throw new ImageKitError('Catálogo com registros inválidos ou duplicados.');
   const content = JSON.stringify(catalog) + '\n';
-  return { catalog, ignored: seen.size - photos.length, content, digest: sha256(content) };
+  return { catalog, ignored: seen.size - photos.length, content, digest: sha256(content), review };
 }
 
 function sha256(content: string) {
@@ -105,7 +148,7 @@ async function replaceFile(destination: string, content: string) {
 export async function syncGallery(key: string, destination: string, dryRun = false) {
   const previous = await readPrevious(destination);
   const oldPhotos = previous === undefined ? [] : parseGalleryCatalog(JSON.parse(previous)).photos;
-  const { catalog, ignored, content, changed } = await confirmedScan(key,
+  const { catalog, ignored, content, changed, review } = await confirmedScan(key,
     previous === undefined ? undefined : sha256(previous));
   if (changed && !dryRun) {
     if (await readPrevious(destination) !== previous) {
@@ -123,5 +166,5 @@ export async function syncGallery(key: string, destination: string, dryRun = fal
     else if (JSON.stringify(old) !== JSON.stringify(photo)) updated++;
     oldById.delete(photo.id);
   }
-  return { changed, included: catalog.photos.length, ignored, added, updated, removed: oldById.size };
+  return { changed, included: catalog.photos.length, ignored, added, updated, removed: oldById.size, review };
 }
