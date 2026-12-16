@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "scripts/imagekit-photo.ts", "tests/gallery.test.ts"]
+  "include": ["vite.config.ts", "scripts/*.ts", "tests/*.test.ts"]
 }

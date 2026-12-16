@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Catálogo gerado localmente ou pelo CI
+/public/gallery.json
+/public/.gallery-*.tmp
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
