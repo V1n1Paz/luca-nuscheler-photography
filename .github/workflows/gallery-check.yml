@@ -1,28 +1,39 @@
-name: Verificar catálogo do ImageKit
+name: Atualizar catálogo do ImageKit
 
 on:
   workflow_dispatch:
   schedule:
     - cron: '17 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/gallery-check.yml'
+      - 'public/**'
+      - 'scripts/**'
+      - 'src/**'
+      - 'vite.config.ts'
+      - 'wrangler.jsonc'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
 
 permissions:
   contents: read
 
 concurrency:
-  group: gallery-check
+  group: gallery-production
   cancel-in-progress: false
 
 jobs:
-  check:
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'schedule' && vars.GALLERY_CHECK_ENABLED == 'true'))
+  catalog:
+    if: github.event_name != 'schedule' || vars.GALLERY_CHECK_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     environment:
       name: imagekit
       deployment: false
+    outputs:
+      changed: ${{ steps.catalog.outputs.changed }}
+      digest: ${{ steps.catalog.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,23 +44,83 @@ jobs:
           node-version: '24'
           package-manager-cache: false
 
-      - name: Recuperar apenas o SHA-256 mais recente
-        id: baseline
+      - name: Recuperar o SHA do último deploy
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
-          path: ${{ runner.temp }}/gallery.sha256
-          key: gallery-sha256-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: gallery-sha256-v1-
+          path: ${{ runner.temp }}/gallery-published.sha256
+          key: gallery-published-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: gallery-published-v1-
 
-      - name: Verificar o catálogo sem publicar
+      - name: Gerar e validar o catálogo
         id: catalog
         env:
           IMAGEKIT_PRIVATE_KEY: ${{ secrets.IMAGEKIT_PRIVATE_KEY }}
-        run: node scripts/check-gallery-ci.mjs
+        run: node scripts/publish-gallery-ci.mjs
 
-      - name: Guardar somente o novo SHA-256
+      - name: Enviar catálogo validado ao job de publicação
         if: steps.catalog.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gallery-catalog
+          path: ${{ runner.temp }}/gallery.json
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: catalog
+    if: needs.catalog.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: cloudflare-production
+      deployment: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+
+      - name: Baixar catálogo validado
+        uses: actions/download-artifact@v4
+        with:
+          name: gallery-catalog
+          path: .ci-catalog
+
+      - name: Colocar catálogo no build
+        shell: bash
+        run: cp .ci-catalog/gallery.json public/gallery.json
+
+      - name: Validar configuração pública e gerar build
+        env:
+          VITE_IMAGEKIT_ID: ${{ vars.VITE_IMAGEKIT_ID }}
+        run: |
+          test -n "$VITE_IMAGEKIT_ID"
+          pnpm build
+
+      - name: Publicar na Cloudflare
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+
+      - name: Registrar o SHA do catálogo publicado
+        shell: bash
+        run: printf '%s\n' '${{ needs.catalog.outputs.digest }}' > "$RUNNER_TEMP/gallery-published.sha256"
+
+      - name: Guardar somente o SHA do último deploy
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
-          path: ${{ runner.temp }}/gallery.sha256
-          key: ${{ steps.baseline.outputs.cache-primary-key }}
+          path: ${{ runner.temp }}/gallery-published.sha256
+          key: gallery-published-v1-${{ github.run_id }}-${{ github.run_attempt }}

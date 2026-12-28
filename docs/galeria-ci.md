@@ -1,6 +1,6 @@
-# Verificação do catálogo do ImageKit
+# Verificação e publicação do catálogo do ImageKit
 
-A publicação está desativada. Os workflows não alteram o repositório, o site nem a conta do ImageKit. Não há upload do catálogo como artefato.
+O workflow gera o catálogo em ambiente temporário e publica somente quando há alteração ou quando uma execução manual é solicitada. O catálogo continua fora do Git e a chave do ImageKit permanece no ambiente protegido.
 
 ## O que roda no GitHub
 
@@ -19,7 +19,9 @@ Os dois workflows usam o runner Linux padrão e Node.js 24. O [GitHub inclui os 
 
 ## Agendamento opcional
 
-Em **Settings → Secrets and variables → Actions → Variables**, crie a **variável do repositório** `GALLERY_CHECK_ENABLED` com valor `true` para verificar uma vez por hora, no minuto 17. Remova a variável ou mude o valor para `false` para pausar. Isso não ativa publicação.
+Em **Settings → Secrets and variables → Actions → Variables**, mantenha a **variável do repositório** `GALLERY_CHECK_ENABLED` com valor `true` para consultar e publicar alterações uma vez por hora, no minuto 17. Remova a variável ou mude o valor para `false` para pausar o agendamento. Uma execução manual continua disponível.
+
+Crie também a variável pública `VITE_IMAGEKIT_ID` com o identificador do endpoint do ImageKit. No ambiente `cloudflare-production`, restrito à branch `main`, cadastre `CLOUDFLARE_API_TOKEN` como segredo e `CLOUDFLARE_ACCOUNT_ID` como variável. O token deve ter `Workers Editor` somente para o Worker `luca-nuscheler-photography`.
 
 O [agendamento do GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) pode atrasar ou perder execuções. Em repositórios públicos, 60 dias sem atividade desativam workflows agendados. Confira a aba **Actions** se as verificações pararem.
 
@@ -29,7 +31,7 @@ O script calcula o SHA-256 dos mesmos bytes que a sincronização local gravaria
 
 - Se o cache expirar, a próxima execução cria uma nova referência. Se estiver corrompido, remova as entradas com prefixo `gallery-sha256-v1-` em **Actions → Caches** e repita.
 - Em caso de erro da API ou divergência entre as leituras, nenhuma nova referência é salva. Confira a permissão da chave para HTTP 401 ou 403 e aguarde antes de repetir em caso de HTTP 429.
-- O resumo indica o último conteúdo verificado. Quando a hospedagem for escolhida, a publicação deverá registrar separadamente o último catálogo entregue com sucesso, para permitir nova tentativa após falhas.
+- O resumo persistido indica o último catálogo entregue com sucesso. Se a publicação falhar, o resumo não é atualizado e a próxima execução tenta novamente.
 
 ## Comandos locais
 
@@ -53,7 +55,7 @@ As 49 imagens de exemplo do Unsplash ficam fora da migração. Preserve os dados
 4. Revise imediatamente os arquivos sem proteção do original. O sincronizador os exclui do catálogo, mas não muda as permissões no ImageKit. Corrija no painel os nomes, tags ou campos necessários e repita a simulação.
 5. Gere o JSON local e valide a prévia em **Todas**, nas categorias utilizadas e na ampliação. Um catálogo vazio confirmado por duas leituras também é válido. Se a seleção deveria conter imagens, verifique o motivo antes de prosseguir.
 
-A revisão usa as mesmas consultas da sincronização e não acrescenta requisições à CDN. Os avisos ficam no terminal local. O GitHub Actions continua guardando apenas o resumo do conteúdo do catálogo.
+A revisão usa as mesmas consultas da sincronização e não acrescenta requisições à CDN. Os avisos ficam no terminal local e nos logs do workflow. O GitHub Actions envia o catálogo somente entre os jobs da mesma execução e guarda apenas o SHA-256 do último deploy.
 
 ## Galeria no frontend
 
@@ -65,7 +67,7 @@ A página inicial mantém as fotos estáticas. A galeria consulta `gallery.json`
 
 As miniaturas usam variantes nomeadas até 1200 px. Ao ampliar, o navegador pode escolher uma variante de até 2048 px. Os campos editoriais ausentes são omitidos. Se o identificador estiver ausente ou inválido, a galeria fica indisponível.
 
-Para ver uma alteração do painel localmente, execute novamente a sincronização e recarregue a página. A verificação pelo GitHub Actions não atualiza o arquivo local. Antes de publicar, a hospedagem deverá receber o ID público no build e o catálogo gerado.
+Para ver uma alteração do painel localmente, execute novamente a sincronização e recarregue a página. No GitHub Actions, o catálogo é gerado em ambiente temporário e enviado ao build da Cloudflare. O arquivo local continua sem ser gravado no repositório.
 
 ## Segurança e desempenho do build
 
