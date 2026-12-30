@@ -44,8 +44,10 @@ export const StyledBrandRow = styled.div`
 `;
 
 export const StyledFooterLogo = styled.img`
-  height: 1.75rem;
-  width: auto;
+  width: 2rem;
+  height: 2rem;
+  object-fit: cover;
+  object-position: center;
 `;
 
 export const StyledName = styled.span`

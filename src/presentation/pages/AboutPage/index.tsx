@@ -1,4 +1,4 @@
-import brandIconImg from '../../../assets/Neutral Modern Fashion Brand Guidelines A4 Document (1).png';
+import brandStackedImg from '../../../assets/IMG_4857.PNG';
 import {
   StyledSection,
   StyledLayout,
@@ -18,8 +18,8 @@ export function AboutPage() {
     <StyledSection>
       <StyledLayout>
         <StyledPortrait
-          src={brandIconImg}
-          alt="Símbolo NÜSCH Wildlife"
+          src={brandStackedImg}
+          alt="Logotipo NÜSCH Wildlife"
           width={141}
           height={141}
         />

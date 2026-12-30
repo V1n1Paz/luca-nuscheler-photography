@@ -1,7 +1,7 @@
 import { Sun, Moon, Menu, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useThemeStore } from '../../../libs/zustand/theme';
-import brandWordmarkImg from '../../../assets/Neutral Modern Fashion Brand Guidelines A4 Document.png';
+import brandWordmarkImg from '../../../assets/IMG_4859.PNG';
 import { useHeader } from './hook';
 import {
   StyledHeader,

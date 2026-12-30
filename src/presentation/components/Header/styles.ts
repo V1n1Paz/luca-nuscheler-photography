@@ -49,11 +49,14 @@ export const StyledBrand = styled(Link)`
 
 export const StyledLogo = styled.img`
   height: 2rem;
-  width: auto;
+  width: 8rem;
+  object-fit: cover;
+  object-position: center;
   flex-shrink: 0;
 
   @media (min-width: 640px) {
     height: 2.25rem;
+    width: 9rem;
   }
 `;
 
