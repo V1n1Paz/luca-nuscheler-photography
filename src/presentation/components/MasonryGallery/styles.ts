@@ -132,11 +132,10 @@ export const StyledLightboxContent = styled.div`
 export const StyledLightboxPanel = styled.div`
   margin-block: auto;
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  width: calc(100vw - 1.5rem);
+  display: table;
+  width: fit-content;
   max-width: 64rem;
+  max-width: calc(100vw - 1.5rem);
   padding: 0.5rem;
 
   @media (min-width: 640px) {
@@ -146,7 +145,9 @@ export const StyledLightboxPanel = styled.div`
 
 export const StyledLightboxImage = styled.img`
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
+  height: auto;
   max-height: 70svh;
   object-fit: contain;
   user-select: none;
