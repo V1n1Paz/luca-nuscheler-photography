@@ -3,13 +3,14 @@ import styled from 'styled-components';
 export const StyledHero = styled.section`
   position: relative;
   width: 100%;
-  height: 80svh;
-  min-height: 440px;
+  height: 100vh;
+  height: 100svh;
+  min-height: 0;
   overflow: hidden;
 
   @media (min-width: 640px) {
-    height: 92vh;
-    min-height: 520px;
+    height: 100vh;
+    height: 100svh;
   }
 
   @media (min-width: 1024px) {
