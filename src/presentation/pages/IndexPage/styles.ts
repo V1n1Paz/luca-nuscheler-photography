@@ -126,7 +126,7 @@ export const StyledGalleryAction = styled.a`
 `;
 
 export const StyledHighlights = styled.section`
-  max-width: 72rem;
+  max-width: 80rem;
   margin: 0 auto;
   padding: 4rem 1.25rem;
 

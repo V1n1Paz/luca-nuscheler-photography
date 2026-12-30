@@ -15,20 +15,22 @@ const iconLinkStyles = css`
 
 export const StyledFooter = styled.footer`
   border-top: 1px solid ${({ theme }) => theme.border};
-  padding: 2.5rem 1.25rem;
+  padding: 2.5rem 0;
 
   @media (min-width: 640px) {
-    padding: 2.5rem 2rem;
+    padding: 2.5rem 0;
   }
 `;
 
 export const StyledInner = styled.div`
   margin: 0 auto;
   max-width: 80rem;
+  padding: 0 1.25rem;
   display: grid;
   gap: 1.5rem;
 
   @media (min-width: 640px) {
+    padding: 0 2rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
