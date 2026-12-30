@@ -132,6 +132,9 @@ export const StyledLightboxContent = styled.div`
 export const StyledLightboxPanel = styled.div`
   margin-block: auto;
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   width: calc(100vw - 1.5rem);
   max-width: 64rem;
   padding: 0.5rem;
@@ -155,6 +158,9 @@ export const StyledLightboxImage = styled.img`
 `;
 
 export const StyledLightboxMeta = styled.div`
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   margin-top: 0.75rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
