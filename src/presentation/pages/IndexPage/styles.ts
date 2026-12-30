@@ -11,6 +11,12 @@ export const StyledHero = styled.section`
     height: 92vh;
     min-height: 520px;
   }
+
+  @media (min-width: 1024px) {
+    height: 100vh;
+    height: 100svh;
+    min-height: 0;
+  }
 `;
 
 export const StyledSlide = styled.div<{ $active: boolean }>`
