@@ -9,6 +9,10 @@ interface BrandProp {
   $scrolled: boolean;
 }
 
+interface LogoProp {
+  $scrolled: boolean;
+}
+
 interface TightProp {
   $tight: boolean;
 }
@@ -77,12 +81,15 @@ export const StyledBrand = styled(Link)<BrandProp>`
   }
 `;
 
-export const StyledLogo = styled.img`
+export const StyledLogo = styled.img<LogoProp>`
   height: 2rem;
   width: 8rem;
   object-fit: cover;
   object-position: center;
   flex-shrink: 0;
+  transform: ${({ $scrolled }) =>
+    $scrolled ? 'translateX(-0.6rem)' : 'translateX(0)'};
+  transition: transform 500ms ease;
 
   @media (min-width: 640px) {
     height: 2.25rem;

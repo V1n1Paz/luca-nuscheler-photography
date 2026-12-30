@@ -35,7 +35,7 @@ export function Header() {
     <StyledHeader $solid={solid}>
       <StyledBar>
         <StyledBrand to="/" $scrolled={scrolled}>
-          <StyledLogo src={brandWordmarkImg} alt="NÜSCH" />
+          <StyledLogo src={brandWordmarkImg} alt="NÜSCH" $scrolled={scrolled} />
           <StyledWildlifeTag>Wildlife</StyledWildlifeTag>
         </StyledBrand>
 
