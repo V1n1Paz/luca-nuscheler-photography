@@ -26,7 +26,7 @@ export function ContactPage() {
 
         <StyledContactActions>
           <StyledContactButton
-            href="https://wa.me/557398329539?text=Ol%C3%A1%2C%20gostaria%20de%20falar%20sobre%20o%20seu%20trabalho%20fotogr%C3%A1fico."
+            href="https://wa.me/557399001299?text=Ol%C3%A1%2C%20gostaria%20de%20falar%20sobre%20o%20seu%20trabalho%20fotogr%C3%A1fico."
             target="_blank"
             rel="noreferrer noopener"
             aria-label="Entrar em contato pelo WhatsApp"
@@ -34,7 +34,7 @@ export function ContactPage() {
             <StyledContactIcon><MessageCircle size={22} /></StyledContactIcon>
             <span>
               <StyledContactLabel>WhatsApp</StyledContactLabel>
-              <StyledContactValue>+55 73 9832-9539</StyledContactValue>
+              <StyledContactValue>+55 73 9900-1299</StyledContactValue>
             </span>
           </StyledContactButton>
 
