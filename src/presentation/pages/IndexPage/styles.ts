@@ -128,9 +128,11 @@ export const StyledGalleryAction = styled.a`
 export const StyledHighlights = styled.section`
   max-width: 80rem;
   margin: 0 auto;
+  scroll-margin-top: 7rem;
   padding: 4rem 1.25rem;
 
   @media (min-width: 640px) {
+    scroll-margin-top: 8rem;
     padding: 6rem 2rem;
   }
 `;
