@@ -55,7 +55,7 @@ export const StyledBrand = styled(Link)<BrandProp>`
   padding: 0.35rem 0.6rem;
   text-decoration: none;
   color: ${({ theme }) => theme.foreground};
-  background: ${({ $scrolled, theme }) =>
+  background-color: ${({ $scrolled, theme }) =>
     $scrolled
       ? 'transparent'
       : `color-mix(in oklab, ${theme.background} 82%, transparent)`};
@@ -70,13 +70,14 @@ export const StyledBrand = styled(Link)<BrandProp>`
     $scrolled ? 'none' : 'blur(10px) saturate(120%)'};
   min-width: 0;
   transition:
-    background-color 500ms ease,
-    border-color 500ms ease,
-    box-shadow 500ms ease,
-    backdrop-filter 500ms ease;
+    background-color 900ms ease,
+    border-color 900ms ease,
+    box-shadow 900ms ease,
+    backdrop-filter 900ms ease,
+    transform 900ms ease;
 
   @supports not (backdrop-filter: blur(1px)) {
-    background: ${({ $scrolled, theme }) =>
+    background-color: ${({ $scrolled, theme }) =>
       $scrolled ? 'transparent' : theme.background};
   }
 `;
