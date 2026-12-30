@@ -106,13 +106,13 @@ export function IndexPage() {
         <StyledHeroContent>
           <StyledBrandTitle>NÜSCH</StyledBrandTitle>
           <StyledTagline>Capturando o selvagem</StyledTagline>
-          <StyledGalleryAction as={Link} to="/gallery">
+          <StyledGalleryAction href="#destaques">
             Ver galeria
           </StyledGalleryAction>
         </StyledHeroContent>
       </StyledHero>
 
-      <StyledHighlights>
+      <StyledHighlights id="destaques">
         <StyledSectionHeading>
           <StyledSectionTitle>Destaques</StyledSectionTitle>
           <StyledSectionIntro>
