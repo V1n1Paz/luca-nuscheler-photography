@@ -122,7 +122,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm dlx wrangler@4.177.0 deploy --log-level info
+        run: pnpm dlx wrangler@4.177.0 deploy --log-level debug
 
       - name: Registrar o SHA do catálogo publicado
         shell: bash
