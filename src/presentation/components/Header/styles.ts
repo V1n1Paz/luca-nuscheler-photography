@@ -84,9 +84,7 @@ export const StyledBrand = styled(Link)<BrandProp>`
 
 export const StyledLogo = styled.img<LogoProp>`
   height: 2rem;
-  width: 8rem;
-  object-fit: cover;
-  object-position: center;
+  width: auto;
   flex-shrink: 0;
   transform: ${({ $scrolled }) =>
     $scrolled ? 'translateX(-0.6rem)' : 'translateX(0)'};
@@ -94,7 +92,6 @@ export const StyledLogo = styled.img<LogoProp>`
 
   @media (min-width: 640px) {
     height: 2.25rem;
-    width: 9rem;
   }
 `;
 

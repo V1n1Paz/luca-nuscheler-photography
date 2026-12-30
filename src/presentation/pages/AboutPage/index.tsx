@@ -1,4 +1,4 @@
-import brandStackedImg from '../../../assets/IMG_4857.PNG';
+import brandStackedImg from '../../../assets/logo-stacked.png';
 import {
   StyledSection,
   StyledLayout,

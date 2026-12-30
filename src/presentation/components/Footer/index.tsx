@@ -1,6 +1,6 @@
 import { Aperture, Camera, Mail } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import brandIconImg from '../../../assets/IMG_4860.PNG';
+import brandIconImg from '../../../assets/logo-icon.png';
 import {
   StyledFooter,
   StyledInner,
