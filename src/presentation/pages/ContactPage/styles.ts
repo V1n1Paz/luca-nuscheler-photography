@@ -48,103 +48,63 @@ export const StyledDescription = styled.p`
   color: ${({ theme }) => theme.mutedForeground};
 `;
 
-export const StyledEmail = styled.a`
-  display: block;
-  margin-top: 1.5rem;
-  font-family: ${({ theme }) => theme.fonts.sans};
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: ${({ theme }) => theme.foreground};
-  text-decoration: none;
-  transition: color 300ms ease;
-
-  &:hover {
-    color: ${({ theme }) => theme.accent};
-  }
-`;
-
-export const StyledForm = styled.form`
+export const StyledContactActions = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
 
   @media (min-width: 768px) {
     max-width: 32rem;
   }
 `;
 
-export const StyledField = styled.div`
+export const StyledContactButton = styled.a`
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-`;
-
-export const StyledLabel = styled.label`
-  font-family: ${({ theme }) => theme.fonts.sans};
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: ${({ theme }) => theme.mutedForeground};
-`;
-
-const controlBase = `
-  font-family: inherit;
-  font-size: 0.875rem;
-  background: transparent;
-  border: 1px solid;
-  padding: 0.625rem 0.75rem;
-  width: 100%;
-  transition: border-color 200ms ease, box-shadow 200ms ease;
-  outline: none;
-`;
-
-export const StyledInput = styled.input`
-  ${controlBase}
-  border-color: ${({ theme }) => theme.input};
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 1rem 1.125rem;
+  border: 1px solid ${({ theme }) => theme.border};
   border-radius: ${({ theme }) => theme.radius};
-  color: ${({ theme }) => theme.foreground};
-
-  &:focus {
-    border-color: ${({ theme }) => theme.ring};
-    box-shadow: 0 0 0 1px ${({ theme }) => theme.ring};
-  }
-`;
-
-export const StyledTextarea = styled.textarea`
-  ${controlBase}
-  border-color: ${({ theme }) => theme.input};
-  border-radius: ${({ theme }) => theme.radius};
-  color: ${({ theme }) => theme.foreground};
-  resize: vertical;
-  min-height: calc(6 * 1.5em + 2 * 0.625rem);
-
-  &:focus {
-    border-color: ${({ theme }) => theme.ring};
-    box-shadow: 0 0 0 1px ${({ theme }) => theme.ring};
-  }
-`;
-
-export const StyledSubmit = styled.button`
-  align-self: flex-start;
-  min-height: 2.75rem;
-  padding: 0;
-  background: none;
-  border: none;
-  border-bottom: 1px solid ${({ theme }) => theme.border};
+  background: ${({ theme }) => theme.card};
+  color: ${({ theme }) => theme.cardForeground};
+  text-decoration: none;
   font-family: ${({ theme }) => theme.fonts.sans};
-  font-size: 0.875rem;
-  color: ${({ theme }) => theme.foreground};
-  cursor: pointer;
-  transition: color 300ms ease, border-bottom-color 300ms ease;
+  transition: border-color 300ms ease, background-color 300ms ease,
+    transform 300ms ease;
 
   &:hover {
-    color: ${({ theme }) => theme.accent};
-    border-bottom-color: ${({ theme }) => theme.accent};
+    border-color: ${({ theme }) => theme.accent};
+    background: ${({ theme }) => theme.secondary};
+    transform: translateY(-2px);
   }
 
   &:focus-visible {
     outline: none;
     box-shadow: 0 0 0 2px ${({ theme }) => theme.ring};
   }
+`;
+
+export const StyledContactIcon = styled.span`
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 2.75rem;
+  border-radius: 9999px;
+  background: ${({ theme }) => theme.accent};
+  color: ${({ theme }) => theme.accentForeground};
+`;
+
+export const StyledContactLabel = styled.strong`
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+`;
+
+export const StyledContactValue = styled.small`
+  display: block;
+  margin-top: 0.2rem;
+  color: ${({ theme }) => theme.mutedForeground};
+  font-size: 0.75rem;
 `;

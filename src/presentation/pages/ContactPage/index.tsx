@@ -1,106 +1,56 @@
-import { useState, type FormEvent } from 'react';
+import { Camera, MessageCircle } from 'lucide-react';
 import {
   StyledSection,
   StyledLayout,
   StyledIntro,
   StyledTitle,
   StyledDescription,
-  StyledEmail,
-  StyledForm,
-  StyledField,
-  StyledLabel,
-  StyledInput,
-  StyledTextarea,
-  StyledSubmit,
+  StyledContactActions,
+  StyledContactButton,
+  StyledContactIcon,
+  StyledContactLabel,
+  StyledContactValue,
 } from './styles';
 
-const EMAIL = 'estudio@lucanuscheler.com';
-
 export function ContactPage() {
-  const [submitted, setSubmitted] = useState(false);
-
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    setSubmitted(true);
-    (e.target as HTMLFormElement).reset();
-  }
-
   return (
     <StyledSection>
       <StyledLayout>
         <StyledIntro>
           <StyledTitle>Contato</StyledTitle>
-
           <StyledDescription>
             Para licenciamento de imagens, impressões de alta qualidade ou
-            trabalhos de campo, entre em contato. Respondo a todas as mensagens
-            normalmente em dois ou três dias.
+            trabalhos de campo, entre em contato pelas redes abaixo.
           </StyledDescription>
-
-          <StyledEmail
-            href={`mailto:${EMAIL}`}
-            aria-label={`Enviar email para ${EMAIL}`}
-          >
-            {EMAIL}
-          </StyledEmail>
         </StyledIntro>
 
-        <StyledForm onSubmit={handleSubmit} noValidate={false}>
-          <StyledField>
-            <StyledLabel htmlFor="contact-name">Nome</StyledLabel>
-            <StyledInput
-              id="contact-name"
-              type="text"
-              name="name"
-              required
-              autoComplete="name"
-              placeholder="O seu nome"
-            />
-          </StyledField>
+        <StyledContactActions>
+          <StyledContactButton
+            href="https://wa.me/557398329539?text=Ol%C3%A1%2C%20gostaria%20de%20falar%20sobre%20o%20seu%20trabalho%20fotogr%C3%A1fico."
+            target="_blank"
+            rel="noreferrer noopener"
+            aria-label="Entrar em contato pelo WhatsApp"
+          >
+            <StyledContactIcon><MessageCircle size={22} /></StyledContactIcon>
+            <span>
+              <StyledContactLabel>WhatsApp</StyledContactLabel>
+              <StyledContactValue>+55 73 9832-9539</StyledContactValue>
+            </span>
+          </StyledContactButton>
 
-          <StyledField>
-            <StyledLabel htmlFor="contact-email">Email</StyledLabel>
-            <StyledInput
-              id="contact-email"
-              type="email"
-              name="email"
-              required
-              autoComplete="email"
-              inputMode="email"
-              placeholder="o.seu@email.com"
-            />
-          </StyledField>
-
-          <StyledField>
-            <StyledLabel htmlFor="contact-message">Mensagem</StyledLabel>
-            <StyledTextarea
-              id="contact-message"
-              name="message"
-              required
-              placeholder="Escreva a sua mensagem…"
-            />
-          </StyledField>
-
-          <StyledSubmit type="submit">
-            {submitted ? 'Enviar novamente' : 'Enviar'}
-          </StyledSubmit>
-
-          {submitted && (
-            <p
-              role="status"
-              aria-live="polite"
-              style={{
-                fontSize: '0.8rem',
-                opacity: 0.7,
-                fontFamily: 'inherit',
-              }}
-            >
-              Mensagem registada — esta é uma demonstração e não implica entrega
-              real. Para garantir contato, use o email acima.
-            </p>
-          )}
-        </StyledForm>
+          <StyledContactButton
+            href="https://www.instagram.com/nuscheler.photography/"
+            target="_blank"
+            rel="noreferrer noopener"
+            aria-label="Visitar o Instagram de NÜSCH Wildlife"
+          >
+            <StyledContactIcon><Camera size={22} /></StyledContactIcon>
+            <span>
+              <StyledContactLabel>Instagram</StyledContactLabel>
+              <StyledContactValue>@nuscheler.photography</StyledContactValue>
+            </span>
+          </StyledContactButton>
+        </StyledContactActions>
       </StyledLayout>
     </StyledSection>
   );
