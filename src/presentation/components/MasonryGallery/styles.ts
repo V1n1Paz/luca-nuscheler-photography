@@ -156,16 +156,31 @@ export const StyledLightboxImage = styled.img`
 
 export const StyledLightboxMeta = styled.div`
   margin-top: 0.75rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
   align-items: baseline;
   overflow-wrap: anywhere;
   font-size: 0.75rem;
   color: ${({ theme }) => theme.mutedForeground};
 
+  @media (min-width: 640px) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 0.75rem;
+  }
+
+  > span,
+  > time {
+    min-width: 0;
+  }
+
+  > time {
+    justify-self: end;
+    white-space: nowrap;
+  }
+
   p {
-    flex-basis: 100%;
+    grid-column: 1 / -1;
     max-width: 70ch;
     white-space: pre-line;
     line-height: 1.7;
