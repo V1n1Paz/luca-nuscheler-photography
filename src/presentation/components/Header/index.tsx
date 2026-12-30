@@ -1,14 +1,13 @@
 import { Sun, Moon, Menu, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useThemeStore } from '../../../libs/zustand/theme';
-import logoImg from '../../../assets/logo.png';
+import brandWordmarkImg from '../../../assets/Neutral Modern Fashion Brand Guidelines A4 Document.png';
 import { useHeader } from './hook';
 import {
   StyledHeader,
   StyledBar,
   StyledBrand,
   StyledLogo,
-  StyledBrandName,
   StyledWildlifeTag,
   StyledActions,
   StyledDesktopNav,
@@ -36,8 +35,7 @@ export function Header() {
     <StyledHeader $solid={solid}>
       <StyledBar>
         <StyledBrand to="/">
-          <StyledLogo src={logoImg} alt="Luca Nüscheler" />
-          <StyledBrandName>NÜSCH</StyledBrandName>
+          <StyledLogo src={brandWordmarkImg} alt="NÜSCH" />
           <StyledWildlifeTag>Wildlife</StyledWildlifeTag>
         </StyledBrand>
 

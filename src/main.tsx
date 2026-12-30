@@ -4,10 +4,14 @@ import { RouterProvider, createRouter } from '@tanstack/react-router'
 import { ThemeProvider, createGlobalStyle } from 'styled-components'
 import { useThemeStore } from './libs/zustand/theme'
 import './libs/i18n/i18n'
+import brandIconImg from './assets/Neutral Modern Fashion Brand Guidelines A4 Document (1).png'
 
 import { routeTree } from './presentation//routes/routeTree.gen'
 
 const router = createRouter({ routeTree })
+
+const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+if (favicon) favicon.href = brandIconImg
 
 declare module '@tanstack/react-router' {
   interface Register {

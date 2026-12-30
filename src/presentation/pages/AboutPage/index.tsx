@@ -1,4 +1,4 @@
-import portraitSrc from '../../../assets/logo.png';
+import brandIconImg from '../../../assets/Neutral Modern Fashion Brand Guidelines A4 Document (1).png';
 import {
   StyledSection,
   StyledLayout,
@@ -18,11 +18,10 @@ export function AboutPage() {
     <StyledSection>
       <StyledLayout>
         <StyledPortrait
-          src={portraitSrc}
-          alt="Luca Nüscheler com sua câmera na Mata Atlântica"
-          width={1200}
-          height={1600}
-          loading="lazy"
+          src={brandIconImg}
+          alt="Símbolo NÜSCH Wildlife"
+          width={141}
+          height={141}
         />
 
         <StyledContent>

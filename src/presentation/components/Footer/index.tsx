@@ -1,13 +1,12 @@
 import { Aperture, Camera, Mail } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import logoImg from '../../../assets/logo.png';
+import brandWordmarkImg from '../../../assets/Neutral Modern Fashion Brand Guidelines A4 Document.png';
 import {
   StyledFooter,
   StyledInner,
   StyledBrand,
   StyledBrandRow,
   StyledFooterLogo,
-  StyledName,
   StyledSmall,
   StyledSocial,
   IconAnchor,
@@ -22,8 +21,7 @@ export function Footer() {
       <StyledInner>
         <StyledBrand>
           <StyledBrandRow>
-            <StyledFooterLogo src={logoImg} alt={t('footer.name')} />
-            <StyledName>{t('footer.name')}</StyledName>
+            <StyledFooterLogo src={brandWordmarkImg} alt={t('footer.name')} />
           </StyledBrandRow>
           <StyledSmall>
             © {new Date().getFullYear()} — {t('footer.tagline')}

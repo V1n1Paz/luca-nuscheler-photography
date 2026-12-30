@@ -25,8 +25,9 @@ export const StyledLayout = styled.div`
 
 export const StyledPortrait = styled.img`
   display: block;
-  width: 100%;
+  width: min(100%, 18rem);
   height: auto;
+  margin: 0 auto;
 `;
 
 export const StyledContent = styled.div`
