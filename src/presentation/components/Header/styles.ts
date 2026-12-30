@@ -5,6 +5,10 @@ interface SolidProp {
   $solid: boolean;
 }
 
+interface BrandProp {
+  $scrolled: boolean;
+}
+
 interface TightProp {
   $tight: boolean;
 }
@@ -38,7 +42,7 @@ export const StyledBar = styled.div`
   }
 `;
 
-export const StyledBrand = styled(Link)`
+export const StyledBrand = styled(Link)<BrandProp>`
   display: flex;
   align-items: center;
   gap: 0.625rem;
@@ -47,17 +51,29 @@ export const StyledBrand = styled(Link)`
   padding: 0.35rem 0.6rem;
   text-decoration: none;
   color: ${({ theme }) => theme.foreground};
-  background: ${({ theme }) =>
-    `color-mix(in oklab, ${theme.background} 82%, transparent)`};
-  border: 1px solid ${({ theme }) =>
-    `color-mix(in oklab, ${theme.foreground} 16%, transparent)`};
+  background: ${({ $scrolled, theme }) =>
+    $scrolled
+      ? 'transparent'
+      : `color-mix(in oklab, ${theme.background} 82%, transparent)`};
+  border-color: ${({ $scrolled, theme }) =>
+    $scrolled
+      ? 'transparent'
+      : `color-mix(in oklab, ${theme.foreground} 16%, transparent)`};
   border-radius: 0.75rem;
-  box-shadow: 0 4px 18px rgb(0 0 0 / 18%);
-  backdrop-filter: blur(10px) saturate(120%);
+  box-shadow: ${({ $scrolled }) =>
+    $scrolled ? 'none' : '0 4px 18px rgb(0 0 0 / 18%)'};
+  backdrop-filter: ${({ $scrolled }) =>
+    $scrolled ? 'none' : 'blur(10px) saturate(120%)'};
   min-width: 0;
+  transition:
+    background-color 500ms ease,
+    border-color 500ms ease,
+    box-shadow 500ms ease,
+    backdrop-filter 500ms ease;
 
   @supports not (backdrop-filter: blur(1px)) {
-    background: ${({ theme }) => theme.background};
+    background: ${({ $scrolled, theme }) =>
+      $scrolled ? 'transparent' : theme.background};
   }
 `;
 
