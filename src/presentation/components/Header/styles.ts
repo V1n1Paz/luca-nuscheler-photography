@@ -42,9 +42,23 @@ export const StyledBrand = styled(Link)`
   display: flex;
   align-items: center;
   gap: 0.625rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.35rem 0.6rem;
   text-decoration: none;
   color: ${({ theme }) => theme.foreground};
+  background: ${({ theme }) =>
+    `color-mix(in oklab, ${theme.background} 82%, transparent)`};
+  border: 1px solid ${({ theme }) =>
+    `color-mix(in oklab, ${theme.foreground} 16%, transparent)`};
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 18%);
+  backdrop-filter: blur(10px) saturate(120%);
   min-width: 0;
+
+  @supports not (backdrop-filter: blur(1px)) {
+    background: ${({ theme }) => theme.background};
+  }
 `;
 
 export const StyledLogo = styled.img`
