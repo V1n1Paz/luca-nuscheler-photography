@@ -8,7 +8,7 @@ Mantenha a variável de repositório `GALLERY_CHECK_ENABLED` com o valor `true` 
 
 Crie também a variável pública `VITE_IMAGEKIT_ID` com o identificador do endpoint do ImageKit. Esse valor entra no JavaScript público e não é uma chave de API.
 
-Crie o ambiente `cloudflare-production`, restrinja-o à branch `main` e cadastre nele:
+Crie o ambiente `cloudfare-production`, restrinja-o à branch `main` e cadastre nele:
 
 - `CLOUDFLARE_API_TOKEN` como segredo
 - `CLOUDFLARE_ACCOUNT_ID` como variável

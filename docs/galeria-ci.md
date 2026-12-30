@@ -21,7 +21,7 @@ Os dois workflows usam o runner Linux padrão e Node.js 24. O [GitHub inclui os 
 
 Em **Settings → Secrets and variables → Actions → Variables**, mantenha a **variável do repositório** `GALLERY_CHECK_ENABLED` com valor `true` para consultar e publicar alterações uma vez por hora, no minuto 17. Remova a variável ou mude o valor para `false` para pausar o agendamento. Uma execução manual continua disponível.
 
-Crie também a variável pública `VITE_IMAGEKIT_ID` com o identificador do endpoint do ImageKit. No ambiente `cloudflare-production`, restrito à branch `main`, cadastre `CLOUDFLARE_API_TOKEN` como segredo e `CLOUDFLARE_ACCOUNT_ID` como variável. O token deve ter `Workers Editor` somente para o Worker `luca-nuscheler-photography`.
+Crie também a variável pública `VITE_IMAGEKIT_ID` com o identificador do endpoint do ImageKit. No ambiente `cloudfare-production`, restrito à branch `main`, cadastre `CLOUDFLARE_API_TOKEN` como segredo e `CLOUDFLARE_ACCOUNT_ID` como variável. O token deve ter `Workers Editor` somente para o Worker `luca-nuscheler-photography`.
 
 O [agendamento do GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) pode atrasar ou perder execuções. Em repositórios públicos, 60 dias sem atividade desativam workflows agendados. Confira a aba **Actions** se as verificações pararem.
 
